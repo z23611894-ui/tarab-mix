@@ -298,3 +298,713 @@
   setInterval(renderSleep,1000);
   renderLibrary();renderTrash();renderPlayer();
 })();
+
+/*
+ * VELORA PLAYER — Royal Black & Gold UI patch
+ * Paste this entire block at the VERY END of app/src/main/assets/app.js.
+ * Presentation only, plus a draggable library scrollbar. Audio bridge is unchanged.
+ */
+(() => {
+  'use strict';
+  if (window.__veloraRoyalUiPatchInstalled) return;
+  window.__veloraRoyalUiPatchInstalled = true;
+
+  const $ = (id) => document.getElementById(id);
+  const style = document.createElement('style');
+  style.id = 'velora-royal-ui-overrides';
+  style.textContent = `
+    :root {
+      --velora-black: #03050a;
+      --velora-deep: #090e19;
+      --velora-panel: #101827;
+      --velora-panel-active: #26334f;
+      --velora-gold: #d9b85b;
+      --velora-gold-light: #f5e3b2;
+      --velora-copper: #bd713f;
+      --velora-muted: #aab4c5;
+    }
+
+    /* PLAYER SCREEN: clean black background and segmented top navigation */
+    body.velora-player-mode {
+      background: var(--velora-black) !important;
+      color: #f6f0e3 !important;
+      padding-bottom: calc(14px + var(--safe-bottom)) !important;
+    }
+    body.velora-player-mode .topbar,
+    body.velora-player-mode #bottomNav {
+      display: none !important;
+    }
+    body.velora-player-mode #playerScreen {
+      min-height: 100svh !important;
+      padding: 12px 0 calc(22px + var(--safe-bottom)) !important;
+      background: var(--velora-black) !important;
+    }
+    #playerScreen .player-top {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      margin: 4px 0 16px !important;
+      direction: rtl !important;
+    }
+    #playerScreen .player-tabs {
+      display: flex;
+      align-items: stretch;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 60px;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid #182338;
+      border-radius: 17px;
+      background: #111a2a;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+      direction: rtl;
+    }
+    #playerScreen #backToLibrary,
+    #playerScreen .player-caption {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 1 1 50% !important;
+      min-width: 0 !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 6px !important;
+      border: 0 !important;
+      border-radius: 13px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      font-family: inherit !important;
+      font-size: clamp(13px, 3.7vw, 17px) !important;
+      font-weight: 700 !important;
+      letter-spacing: 0 !important;
+      line-height: 1.1 !important;
+    }
+    #playerScreen #backToLibrary {
+      background: transparent !important;
+      color: #aab4c5 !important;
+    }
+    #playerScreen .player-caption {
+      background: #26334f !important;
+      color: var(--velora-gold-light) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 3px 10px rgba(0,0,0,.24) !important;
+    }
+    #playerScreen .player-top > .icon-button {
+      flex: 0 0 43px !important;
+      width: 43px !important;
+      height: 43px !important;
+      border: 1px solid rgba(217,184,91,.65) !important;
+      border-radius: 50% !important;
+      background: #111a2a !important;
+      color: var(--velora-gold-light) !important;
+      box-shadow: 0 5px 14px rgba(0,0,0,.4) !important;
+      font-size: 19px !important;
+      line-height: 1 !important;
+    }
+
+    /* Album artwork frame: black inset with a fine gold rim */
+    #playerScreen .cover-card {
+      width: 100% !important;
+      height: clamp(205px, 58vw, 252px) !important;
+      min-height: 195px !important;
+      max-height: 252px !important;
+      margin: 0 auto !important;
+      padding: 14px 12px !important;
+      display: grid !important;
+      place-items: center !important;
+      overflow: hidden !important;
+      border: 1.5px solid var(--velora-gold) !important;
+      border-radius: 24px !important;
+      background: #020307 !important;
+      box-shadow: 0 12px 30px rgba(0,0,0,.42), inset 0 0 24px rgba(217,184,91,.045) !important;
+    }
+    #playerScreen .cover-image {
+      position: absolute !important;
+      inset: 14px 12px !important;
+      width: calc(100% - 24px) !important;
+      height: calc(100% - 28px) !important;
+      border-radius: 3px !important;
+      object-fit: cover !important;
+      background: #080a10 !important;
+    }
+    #playerScreen .cover-glow {
+      width: 68% !important;
+      height: 68% !important;
+      background: rgba(191,132,53,.12) !important;
+      filter: blur(42px) !important;
+    }
+    #playerScreen .cover-note {
+      display: grid !important;
+      place-items: center !important;
+      width: 88px !important;
+      height: 88px !important;
+      margin: 0 auto !important;
+      border: 1px solid rgba(245,227,178,.82) !important;
+      border-radius: 22px !important;
+      background: linear-gradient(180deg,#17243a 0%,#5a3428 56%,#bd713f 100%) !important;
+      color: #fff2d1 !important;
+      font-size: 49px !important;
+      line-height: 1 !important;
+      overflow: hidden !important;
+      box-shadow: 0 10px 25px rgba(0,0,0,.45), inset 0 1px 6px rgba(255,255,255,.22) !important;
+    }
+    #playerScreen .cover-brand {
+      margin-top: 11px !important;
+      color: var(--velora-gold-light) !important;
+      font-size: 10px !important;
+      letter-spacing: 3px !important;
+    }
+    #playerScreen .cover-actions { top: 10px !important; left: 10px !important; gap: 6px !important; }
+    #playerScreen .cover-edit,
+    #playerScreen .cover-remove {
+      width: 32px !important;
+      height: 32px !important;
+      padding: 0 !important;
+      display: grid !important;
+      place-items: center !important;
+      border-radius: 10px !important;
+      font-size: 15px !important;
+      line-height: 1 !important;
+      overflow: hidden !important;
+    }
+
+    /* Track title and compact seven-segment waveform */
+    #playerScreen .track-meta { margin: 13px 0 5px !important; text-align: center !important; }
+    #playerScreen .track-meta .eyebrow { color: var(--velora-gold) !important; }
+    #playerScreen .track-meta h2 {
+      margin: 5px 0 !important;
+      color: #f8e8c4 !important;
+      font-size: clamp(16px, 4.6vw, 20px) !important;
+      line-height: 1.35 !important;
+      white-space: normal !important;
+      display: -webkit-box !important;
+      -webkit-box-orient: vertical !important;
+      -webkit-line-clamp: 2 !important;
+      overflow: hidden !important;
+    }
+    #playerScreen .track-subtitle { color: var(--velora-muted) !important; font-size: 10px !important; }
+    #playerScreen .waveform {
+      height: 24px !important;
+      margin: 9px 0 14px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(12px, 3.4vw, 20px) !important;
+    }
+    #playerScreen .waveform i {
+      display: block !important;
+      width: 20px !important;
+      height: 9px !important;
+      min-height: 9px !important;
+      border-radius: 30px !important;
+      background: linear-gradient(90deg,#526174,#c7cbd0) !important;
+      opacity: .95 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+    #playerScreen .waveform i:nth-child(3n) { background: linear-gradient(90deg,#b7a77f,#e6d6b0) !important; }
+    #playerScreen .waveform i:nth-child(4n) { background: linear-gradient(90deg,#8a6b2d,#d7b44f) !important; }
+    #playerScreen .waveform i:nth-child(n+8) { display: none !important; }
+    #playerScreen .waveform.playing i { filter: brightness(1.13); }
+
+    /* Time row, repeat and precise-jump buttons */
+    #playerScreen .seek-area { margin-top: 0 !important; }
+    #playerScreen .time-row {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 7px !important;
+      direction: rtl !important;
+    }
+    #playerScreen .time-jump-toggle,
+    #playerScreen .repeat-button {
+      flex: 0 0 48px !important;
+      width: 48px !important;
+      min-width: 48px !important;
+      height: 48px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border: 1px solid rgba(217,184,91,.78) !important;
+      border-radius: 14px !important;
+      background: #111a2a !important;
+      color: var(--velora-gold-light) !important;
+      font-size: 19px !important;
+      line-height: 1 !important;
+      overflow: hidden !important;
+      box-shadow: 0 5px 12px rgba(0,0,0,.32) !important;
+    }
+    #playerScreen .time-jump-toggle span { display: none !important; }
+    #playerScreen .time-readout {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 5px !important;
+      direction: ltr !important;
+      white-space: nowrap !important;
+      color: #e7d9bd !important;
+      font-size: clamp(15px, 4.4vw, 20px) !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    #playerScreen .time-readout b { color: var(--velora-gold-light) !important; font-size: inherit !important; }
+    #playerScreen .repeat-button small { right: 5px !important; bottom: 4px !important; font-size: 8px !important; }
+    #playerScreen .repeat-button.active {
+      background: linear-gradient(145deg,#fff0bd 0%,#e7c96f 58%,#c99b3e 100%) !important;
+      color: #151a25 !important;
+      border: 1.5px solid #fff0bd !important;
+      box-shadow: 0 0 0 3px rgba(231,201,111,.18), 0 0 19px rgba(231,201,111,.38), inset 0 1px 5px rgba(255,255,255,.65) !important;
+    }
+    #playerScreen .repeat-button.active small { color: #151a25 !important; }
+    #playerScreen .time-jump-panel {
+      border-color: rgba(217,184,91,.58) !important;
+      border-radius: 15px !important;
+      background: #101827 !important;
+    }
+
+    /* Seek bar: fine gold rail and visible slim thumb */
+    #playerScreen .seek-slider {
+      display: block !important;
+      width: 100% !important;
+      height: 30px !important;
+      margin: 7px 0 2px !important;
+      padding: 0 !important;
+      direction: ltr !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      background: transparent !important;
+      accent-color: var(--velora-gold-light) !important;
+    }
+    #playerScreen .seek-slider::-webkit-slider-runnable-track {
+      height: 6px !important;
+      border-radius: 99px !important;
+      background: linear-gradient(90deg,#43516a 0%,#d5d7d7 32%,#d9b85b 100%) !important;
+    }
+    #playerScreen .seek-slider::-webkit-slider-thumb {
+      width: 8px !important;
+      height: 34px !important;
+      margin-top: -14px !important;
+      border: 1px solid #fff0c8 !important;
+      border-radius: 5px !important;
+      background: #f5e3b2 !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,.4) !important;
+    }
+    #playerScreen .seek-slider::-moz-range-track {
+      height: 6px !important;
+      border-radius: 99px !important;
+      background: linear-gradient(90deg,#43516a 0%,#d5d7d7 32%,#d9b85b 100%) !important;
+    }
+    #playerScreen .seek-slider::-moz-range-thumb {
+      width: 8px !important;
+      height: 34px !important;
+      border: 1px solid #fff0c8 !important;
+      border-radius: 5px !important;
+      background: #f5e3b2 !important;
+    }
+    #playerScreen .seek-label { margin-top: 0 !important; color: #aeb8c9 !important; font-size: 9px !important; }
+
+    /* Five aligned round transport buttons with contained glyphs */
+    #playerScreen .transport-controls {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+      gap: 2px !important;
+      margin: 13px 0 15px !important;
+      direction: ltr !important;
+    }
+    #playerScreen .transport {
+      flex: 1 1 20% !important;
+      width: 20% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      gap: 5px !important;
+      overflow: visible !important;
+    }
+    #playerScreen .transport-disc {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      position: relative !important;
+      width: clamp(46px,13vw,55px) !important;
+      height: clamp(46px,13vw,55px) !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      border: 1.3px solid rgba(245,227,178,.8) !important;
+      border-radius: 50% !important;
+      background: linear-gradient(180deg,#1a2334 0%,#70412e 48%,#dba64b 100%) !important;
+      color: #fff3d8 !important;
+      font-size: clamp(17px,4.8vw,22px) !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      box-shadow: 0 7px 15px rgba(0,0,0,.48), inset 0 1px 4px rgba(255,255,255,.25) !important;
+      text-shadow: 0 1px 3px rgba(0,0,0,.4) !important;
+    }
+    #playerScreen .play-main .transport-disc {
+      width: clamp(60px,17vw,70px) !important;
+      height: clamp(60px,17vw,70px) !important;
+      border: 2px solid #f5e3b2 !important;
+      background: linear-gradient(180deg,#293149 0%,#8b4e2c 47%,#e7b64d 100%) !important;
+      color: #fff8e9 !important;
+      font-size: clamp(24px,6vw,30px) !important;
+      box-shadow: 0 9px 20px rgba(0,0,0,.52), 0 0 16px rgba(217,184,91,.15), inset 0 1px 6px rgba(255,255,255,.3) !important;
+    }
+    #playerScreen .transport-disc small {
+      position: absolute !important;
+      right: 5px !important;
+      bottom: 5px !important;
+      z-index: 2 !important;
+      padding: 0 !important;
+      font-size: 7px !important;
+      line-height: 1 !important;
+      color: #fff7e7 !important;
+      text-shadow: 0 1px 3px #000 !important;
+    }
+    #playerScreen .transport em {
+      display: block !important;
+      width: 100% !important;
+      min-height: 2.2em !important;
+      font-size: clamp(8px,2.4vw,10px) !important;
+      line-height: 1.25 !important;
+      text-align: center !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      color: #e7d7b8 !important;
+    }
+
+    /* Bottom action panel: compact navy icon tiles */
+    #playerScreen .player-footer {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-around !important;
+      gap: 2px !important;
+      margin: 3px 0 0 !important;
+      padding: 9px 4px 7px !important;
+      border: 1px solid #182236 !important;
+      border-radius: 18px !important;
+      background: #090e18 !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025) !important;
+    }
+    #playerScreen .footer-action {
+      display: flex !important;
+      flex: 1 1 25% !important;
+      min-width: 0 !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 0 2px !important;
+      color: #c6cbd4 !important;
+    }
+    #playerScreen .footer-action span {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 39px !important;
+      height: 39px !important;
+      flex: 0 0 39px !important;
+      padding: 0 !important;
+      border: 1px solid #172238 !important;
+      border-radius: 12px !important;
+      background: #141e30 !important;
+      color: #f1dfb7 !important;
+      font-size: 19px !important;
+      line-height: 1 !important;
+      overflow: hidden !important;
+      box-shadow: inset 0 1px 3px rgba(255,255,255,.04) !important;
+    }
+    #playerScreen .footer-action small {
+      max-width: 100% !important;
+      color: #aeb8c9 !important;
+      font-size: 9px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    #playerScreen .footer-action.active span {
+      border-color: var(--velora-gold) !important;
+      background: linear-gradient(145deg,#fff0bd,#d9b85b) !important;
+      color: #151a25 !important;
+      box-shadow: 0 0 13px rgba(217,184,91,.25) !important;
+    }
+
+    /* LIBRARY: remove the duplicated floating mini-player */
+    body.velora-library-mode .mini-player { display: none !important; }
+    #libraryScreen.active .audio-list {
+      gap: 8px !important;
+      padding-bottom: calc(88px + var(--safe-bottom)) !important;
+    }
+    #libraryScreen.active .audio-row {
+      min-height: 66px !important;
+      padding: 9px 10px !important;
+      gap: 9px !important;
+      border-radius: 17px !important;
+    }
+    #libraryScreen.active .track-icon {
+      width: 43px !important;
+      height: 43px !important;
+      flex: 0 0 43px !important;
+      display: grid !important;
+      place-items: center !important;
+      overflow: hidden !important;
+      border-radius: 13px !important;
+      font-size: 21px !important;
+      line-height: 1 !important;
+    }
+    #libraryScreen.active .row-menu-button {
+      width: 34px !important;
+      height: 38px !important;
+      display: grid !important;
+      place-items: center !important;
+      overflow: hidden !important;
+      line-height: 1 !important;
+    }
+    #libraryScreen.active .track-title {
+      font-size: 13px !important;
+      line-height: 1.35 !important;
+    }
+    #libraryScreen.active .track-meta-line { margin-top: 4px !important; gap: 7px !important; }
+
+    #libraryScreen.active #lastTrackBtn.last-track-button:not(.hidden) {
+      display: flex !important;
+      position: fixed !important;
+      z-index: 23 !important;
+      left: 12px !important;
+      right: auto !important;
+      bottom: calc(76px + var(--safe-bottom)) !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 49px !important;
+      min-width: 49px !important;
+      max-width: 49px !important;
+      height: 49px !important;
+      min-height: 49px !important;
+      max-height: 49px !important;
+      margin: 0 !important;
+      padding: 3px !important;
+      border: 1.3px solid #e1c16b !important;
+      border-radius: 50% !important;
+      background: linear-gradient(180deg,#17243a 0%,#79452e 54%,#d8a449 100%) !important;
+      box-shadow: 0 7px 17px rgba(0,0,0,.5),0 0 14px rgba(217,184,91,.18) !important;
+      overflow: hidden !important;
+    }
+    #libraryScreen.active #lastTrackBtn .last-track-copy,
+    #libraryScreen.active #lastTrackBtn .last-track-play { display: none !important; }
+    #libraryScreen.active #lastTrackBtn .last-track-medal {
+      display: grid !important;
+      place-items: center !important;
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: transparent !important;
+      color: #fff4dc !important;
+      font-size: 22px !important;
+      line-height: 1 !important;
+      overflow: hidden !important;
+    }
+
+    .library-fast-scrollbar {
+      position: fixed;
+      z-index: 32;
+      top: calc(104px + env(safe-area-inset-top, 0px));
+      right: 2px;
+      bottom: calc(74px + var(--safe-bottom));
+      width: 23px;
+      display: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      opacity: .94;
+    }
+    .library-fast-scrollbar.is-visible { display: block; }
+    .library-fast-scrollbar:active { cursor: grabbing; }
+    .library-fast-scrollbar .rail-line {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 9px;
+      width: 5px;
+      border-radius: 99px;
+      background: rgba(157,171,194,.25);
+      box-shadow: inset 0 0 3px rgba(0,0,0,.55);
+    }
+    .library-fast-scrollbar .rail-thumb {
+      position: absolute;
+      top: 0;
+      left: 4px;
+      width: 15px;
+      height: 70px;
+      border: 1px solid #fff0bf;
+      border-radius: 99px;
+      background: linear-gradient(180deg,#f8e7bd 0%,#d9b85b 48%,#a95f36 100%);
+      box-shadow: 0 2px 10px rgba(0,0,0,.5),0 0 10px rgba(217,184,91,.23),inset 0 1px 3px rgba(255,255,255,.65);
+      will-change: top;
+    }
+    body.velora-scroll-dragging { cursor: grabbing !important; user-select: none !important; }
+
+    @media (max-width: 360px) {
+      #playerScreen .cover-card { height: 195px !important; min-height: 190px !important; }
+      #playerScreen .transport-disc { width: 42px !important; height: 42px !important; font-size: 16px !important; }
+      #playerScreen .play-main .transport-disc { width: 56px !important; height: 56px !important; }
+      #playerScreen .footer-action span { width: 35px !important; height: 35px !important; flex-basis: 35px !important; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  const library = $('libraryScreen');
+  const player = $('playerScreen');
+  const playerTop = player?.querySelector('.player-top');
+  const backButton = $('backToLibrary');
+  const playerCaption = playerTop?.querySelector('.player-caption');
+  const countElement = $('allCount');
+
+  if (playerTop && backButton && playerCaption && !playerTop.querySelector('.player-tabs')) {
+    const tabs = document.createElement('div');
+    tabs.className = 'player-tabs';
+    playerTop.insertBefore(tabs, backButton);
+    tabs.append(playerCaption, backButton);
+  }
+
+  function updatePlayerLibraryCount() {
+    if (!backButton) return;
+    const count = countElement?.textContent?.trim() || '0';
+    backButton.textContent = `المكتبة (${count})`;
+    backButton.setAttribute('aria-label', `العودة إلى المكتبة، ${count} ملف`);
+    backButton.title = 'العودة إلى مكتبة الموسيقى';
+    if (playerCaption) playerCaption.textContent = 'المشغل';
+  }
+  updatePlayerLibraryCount();
+  if (countElement && 'MutationObserver' in window) {
+    new MutationObserver(updatePlayerLibraryCount).observe(countElement, {
+      childList: true, characterData: true, subtree: true
+    });
+  }
+
+  function syncScreenClasses() {
+    const isPlayer = !!player?.classList.contains('active');
+    const isLibrary = !!library?.classList.contains('active');
+    document.body.classList.toggle('velora-player-mode', isPlayer);
+    document.body.classList.toggle('velora-library-mode', isLibrary);
+    requestAnimationFrame(updateScrollbar);
+  }
+  if ('MutationObserver' in window) {
+    const screenObserver = new MutationObserver(syncScreenClasses);
+    if (library) screenObserver.observe(library, { attributes: true, attributeFilter: ['class'] });
+    if (player) screenObserver.observe(player, { attributes: true, attributeFilter: ['class'] });
+  }
+  syncScreenClasses();
+
+  let scrollbar = null;
+  let thumb = null;
+  let dragging = false;
+  let lastPointerId = null;
+  function getScrollMetrics() {
+    const doc = document.documentElement;
+    const totalHeight = Math.max(doc.scrollHeight, document.body?.scrollHeight || 0);
+    const maxScroll = Math.max(0, totalHeight - window.innerHeight);
+    const style = scrollbar ? window.getComputedStyle(scrollbar) : null;
+    const topInset = Number.parseFloat(style?.top || '0') || 0;
+    const bottomInset = Number.parseFloat(style?.bottom || '0') || 0;
+    const railHeight = scrollbar?.clientHeight || Math.max(1, window.innerHeight - topInset - bottomInset);
+    const thumbHeight = Math.min(railHeight, Math.max(66, railHeight * window.innerHeight / Math.max(totalHeight, 1)));
+    return { maxScroll, railHeight, thumbHeight, travel: Math.max(0, railHeight - thumbHeight) };
+  }
+  function updateScrollbar() {
+    if (!scrollbar || !thumb || !library) return;
+    const { maxScroll, railHeight, thumbHeight, travel } = getScrollMetrics();
+    const visible = library.classList.contains('active') && maxScroll > 35 && railHeight > 80;
+    scrollbar.classList.toggle('is-visible', visible);
+    if (!visible) return;
+    thumb.style.height = `${thumbHeight}px`;
+    const scrollTop = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+    const fraction = maxScroll > 0 ? Math.min(1, scrollTop / maxScroll) : 0;
+    thumb.style.top = `${travel * fraction}px`;
+    scrollbar.setAttribute('aria-valuemax', String(Math.round(maxScroll)));
+    scrollbar.setAttribute('aria-valuenow', String(Math.round(scrollTop)));
+  }
+  function scrollFromPointer(clientY) {
+    if (!scrollbar || !thumb) return;
+    const rect = scrollbar.getBoundingClientRect();
+    const { maxScroll, thumbHeight, travel } = getScrollMetrics();
+    if (maxScroll <= 0 || travel <= 0) return;
+    const thumbTop = Math.max(0, Math.min(travel, clientY - rect.top - thumbHeight / 2));
+    const fraction = thumbTop / travel;
+    window.scrollTo(0, fraction * maxScroll);
+    thumb.style.top = `${thumbTop}px`;
+  }
+  if (library && !$('libraryFastScrollbar')) {
+    scrollbar = document.createElement('div');
+    scrollbar.id = 'libraryFastScrollbar';
+    scrollbar.className = 'library-fast-scrollbar';
+    scrollbar.setAttribute('role', 'scrollbar');
+    scrollbar.setAttribute('aria-label', 'التمرير السريع في قائمة الموسيقى');
+    scrollbar.setAttribute('aria-orientation', 'vertical');
+    scrollbar.setAttribute('aria-valuemin', '0');
+    scrollbar.setAttribute('aria-valuemax', '0');
+    scrollbar.setAttribute('aria-valuenow', '0');
+    scrollbar.tabIndex = 0;
+    const railLine = document.createElement('div');
+    railLine.className = 'rail-line';
+    thumb = document.createElement('div');
+    thumb.className = 'rail-thumb';
+    scrollbar.append(railLine, thumb);
+    library.appendChild(scrollbar);
+
+    scrollbar.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      event.preventDefault();
+      dragging = true;
+      lastPointerId = event.pointerId;
+      scrollbar.setPointerCapture?.(event.pointerId);
+      document.body.classList.add('velora-scroll-dragging');
+      scrollFromPointer(event.clientY);
+    });
+    scrollbar.addEventListener('pointermove', (event) => {
+      if (!dragging || event.pointerId !== lastPointerId) return;
+      event.preventDefault();
+      scrollFromPointer(event.clientY);
+    });
+    const stopDragging = (event) => {
+      if (lastPointerId !== null && event?.pointerId !== undefined && event.pointerId !== lastPointerId) return;
+      dragging = false;
+      lastPointerId = null;
+      document.body.classList.remove('velora-scroll-dragging');
+    };
+    scrollbar.addEventListener('pointerup', stopDragging);
+    scrollbar.addEventListener('pointercancel', stopDragging);
+    scrollbar.addEventListener('lostpointercapture', stopDragging);
+    scrollbar.addEventListener('keydown', (event) => {
+      const step = Math.max(120, Math.round(window.innerHeight * 0.55));
+      if (event.key === 'ArrowDown' || event.key === 'PageDown') { event.preventDefault(); window.scrollBy(0, step); }
+      else if (event.key === 'ArrowUp' || event.key === 'PageUp') { event.preventDefault(); window.scrollBy(0, -step); }
+      else if (event.key === 'Home') { event.preventDefault(); window.scrollTo(0, 0); }
+      else if (event.key === 'End') { event.preventDefault(); window.scrollTo(0, document.documentElement.scrollHeight); }
+    });
+
+    window.addEventListener('scroll', () => requestAnimationFrame(updateScrollbar), { passive: true });
+    window.addEventListener('resize', updateScrollbar, { passive: true });
+    if ('ResizeObserver' in window) {
+      const resizeObserver = new ResizeObserver(() => requestAnimationFrame(updateScrollbar));
+      resizeObserver.observe(library);
+      const list = $('audioList');
+      if (list) resizeObserver.observe(list);
+    }
+    const list = $('audioList');
+    if (list && 'MutationObserver' in window) {
+      new MutationObserver(() => requestAnimationFrame(updateScrollbar)).observe(list, { childList: true });
+    }
+    requestAnimationFrame(updateScrollbar);
+  }
+})();
