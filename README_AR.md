@@ -1,7 +1,7 @@
 # Velora Player — مشغل صوت Android بواجهة ويب
 
-**اسم المشروع:** Velora Player  
-**معرّف الحزمة:** `com.velora.player`  
+**اسم المشروع:** Velora Player
+**معرّف الحزمة:** `com.velora.player`
 **البنية:** HTML / CSS / JavaScript للواجهة، وKotlin + Android Media3 لمحرك الصوت، وRoom لحفظ المكتبة ومواضع التشغيل.
 
 ## الفكرة الأساسية
